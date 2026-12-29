@@ -53,7 +53,7 @@ notes button instead of tabs.)
 * **Surfaces**: square corners (4px) with a 2px frame border on cards,
   dialogs, sheets, snackbars and text fields (`AppTheme._build` / `_express`),
   plus square chips, tabs, segmented buttons, menus, FABs, icon buttons,
-  checkboxes, switches, date pickers, tooltips and a 2px frame rule under
+  checkboxes, date pickers, tooltips and a 2px frame rule under
   app bars (`AppTheme._evaWrap`).
 * **Background**: faint monitor grid + scanlines over the flat themed ground.
 * **Today**: the progress ring/wave hero becomes the sync monitor — SYNC

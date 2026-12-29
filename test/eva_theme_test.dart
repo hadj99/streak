@@ -171,7 +171,6 @@ void main() {
   group('Eva fonts and shapes (full theme)', () {
     test('Eva text theme uses the bundled Eva faces with style fallback', () {
       final theme = AppTheme.dark(null, 0, ColorTheme.evaNerv);
-      expect(theme.fontFamily, evaCondensedFamily);
       expect(theme.textTheme.bodyMedium?.fontFamily, evaCondensedFamily);
       expect(
         theme.textTheme.bodyMedium?.fontFamilyFallback,

@@ -187,8 +187,6 @@ class AppTheme {
           side: BorderSide(color: frame, width: w),
         );
     return data.copyWith(
-      fontFamily: evaCondensedFamily,
-      fontFamilyFallback: evaFallback(fallback),
       textTheme: _evaTextTheme(data.textTheme, fallback),
       appBarTheme: data.appBarTheme.copyWith(
         shape: Border(bottom: BorderSide(color: frame, width: 2)),
@@ -231,18 +229,6 @@ class AppTheme {
           borderRadius: BorderRadius.all(Radius.circular(2)),
         ),
         side: BorderSide(color: frame, width: 1.5),
-      ),
-      switchTheme: const SwitchThemeData(
-        thumbShape: WidgetStatePropertyAll(
-          RoundedRectangleBorder(
-            borderRadius: BorderRadius.all(Radius.circular(2)),
-          ),
-        ),
-        trackShape: WidgetStatePropertyAll(
-          RoundedRectangleBorder(
-            borderRadius: BorderRadius.all(Radius.circular(4)),
-          ),
-        ),
       ),
       datePickerTheme: DatePickerThemeData(
         shape: square(EvaTokens.radius, 2),
