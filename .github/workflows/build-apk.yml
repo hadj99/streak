@@ -78,7 +78,20 @@ jobs:
           } >> "$GITHUB_STEP_SUMMARY"
 
       - name: Test
-        run: flutter test
+        run: |
+          set -o pipefail
+          flutter test 2>&1 | tee "$RUNNER_TEMP/test.txt"
+
+      - name: Publish test failures
+        if: failure()
+        run: |
+          {
+            grep -E "\[E\]|Some tests failed" "$RUNNER_TEMP/test.txt" || true
+            grep -A6 "EXCEPTION CAUGHT" "$RUNNER_TEMP/test.txt" || true
+            grep -E "Expected:|Actual:|Which:" "$RUNNER_TEMP/test.txt" || true
+          } | tail -n 40 | while IFS= read -r line; do
+            echo "::error::$line"
+          done
 
       # ABI splits keep each APK small (~15-20 MB) instead of one ~58 MB fat APK.
       - name: Build split APKs
