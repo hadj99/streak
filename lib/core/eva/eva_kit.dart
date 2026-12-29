@@ -93,16 +93,13 @@ class EvaStatusPlate extends StatelessWidget {
         border: Border.all(color: color, width: 2),
         borderRadius: BorderRadius.circular(3),
       ),
-      child: RichText(
-        text: TextSpan(
-          style: _telop(ink, 12),
-          children: [
-            TextSpan(text: label ?? _defaultLabel),
-            if (labelJp != null) TextSpan(text: '  ', style: _jpStyle(ink, 11)),
-            if (labelJp != null)
-              TextSpan(text: labelJp, style: _jpStyle(ink, 11)),
-          ],
-        ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Text(label ?? _defaultLabel, style: _telop(ink, 12)),
+          if (labelJp != null) const SizedBox(width: 6),
+          if (labelJp != null) Text(labelJp!, style: _jpStyle(ink, 11)),
+        ],
       ),
     );
   }
@@ -199,33 +196,36 @@ class EvaReadout extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.start,
       mainAxisSize: MainAxisSize.min,
       children: [
-        RichText(
-          text: TextSpan(
-            style: _telop(frame, 11),
-            children: [
-              TextSpan(text: label),
-              if (labelJp != null)
-                TextSpan(text: ' $labelJp', style: _jpStyle(context.tokens.muted, 10)),
-            ],
-          ),
+        Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Text(label, style: _telop(frame, 11)),
+            if (labelJp != null) const SizedBox(width: 5),
+            if (labelJp != null)
+              Text(labelJp!, style: _jpStyle(context.tokens.muted, 10)),
+          ],
         ),
         const SizedBox(height: 3),
-        RichText(
-          text: TextSpan(
-            style: TextStyle(
-              color: ink,
-              fontSize: 34,
-              height: 1,
-              fontWeight: FontWeight.w700,
-              fontFamily: _mono,
-              fontFamilyFallback: const ['Menlo', 'Courier'],
+        Row(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.baseline,
+          textBaseline: TextBaseline.alphabetic,
+          children: [
+            Text(
+              value,
+              style: TextStyle(
+                color: ink,
+                fontSize: 34,
+                height: 1,
+                fontWeight: FontWeight.w700,
+                fontFamily: _mono,
+                fontFamilyFallback: const ['Menlo', 'Courier'],
+              ),
             ),
-            children: [
-              TextSpan(text: value),
-              if (unit != null)
-                TextSpan(text: ' $unit', style: _telop(context.tokens.muted, 13)),
-            ],
-          ),
+            if (unit != null) const SizedBox(width: 5),
+            if (unit != null)
+              Text(unit!, style: _telop(context.tokens.muted, 13)),
+          ],
         ),
         if (sub != null) ...[
           const SizedBox(height: 3),
@@ -284,15 +284,14 @@ class EvaPanel extends StatelessWidget {
                     border: Border.all(color: frame, width: 2),
                     borderRadius: BorderRadius.circular(6),
                   ),
-                  child: RichText(
-                    text: TextSpan(
-                      style: _telop(frame, 15),
-                      children: [
-                        TextSpan(text: title),
-                        if (titleJp != null)
-                          TextSpan(text: ' $titleJp', style: _jpStyle(frame, 13)),
-                      ],
-                    ),
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Text(title, style: _telop(frame, 15)),
+                      if (titleJp != null) const SizedBox(width: 6),
+                      if (titleJp != null)
+                        Text(titleJp!, style: _jpStyle(frame, 13)),
+                    ],
                   ),
                 ),
                 const SizedBox(width: 12),
