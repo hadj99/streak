@@ -52,3 +52,10 @@ Version `2.15.0+26`. The `Build & Release` workflow (`.github/workflows/build-ap
 builds split APKs per ABI: the PR job uploads release-mode **and** debug
 test APKs as artifacts, and a manual dispatch with tag `v2.15.0` publishes
 the signed release APKs (plus debug APKs) on a GitHub release.
+
+> **Signing secrets required:** the signed release job needs
+> `KEYSTORE_BASE64`, `KEYSTORE_PASSWORD`, `KEY_PASSWORD` and `KEY_ALIAS`
+> in Settings → Secrets → Actions. Without them the job fails fast with a
+> clear annotation instead of a Gradle keystore error. The PR artifacts
+> are signed with the debug key and install fine for testing, but they
+> are not the production-signed release.
