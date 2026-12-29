@@ -53,7 +53,21 @@ jobs:
         run: flutter pub get
 
       - name: Analyze
-        run: flutter analyze --no-fatal-infos
+        run: |
+          set -o pipefail
+          flutter analyze --no-fatal-infos 2>&1 | tee "$RUNNER_TEMP/analyze.txt"
+
+      # Surface the analyzer output in the run summary (the log view is not
+      # always reachable, the summary is).
+      - name: Publish analyze output
+        if: always()
+        run: |
+          {
+            echo '## flutter analyze'
+            echo '```'
+            cat "$RUNNER_TEMP/analyze.txt" 2>/dev/null || true
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
 
       - name: Test
         run: flutter test

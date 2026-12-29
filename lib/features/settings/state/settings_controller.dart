@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:home_widget/home_widget.dart';
 import 'package:streak/app/app_lock_pin.dart';
@@ -71,7 +73,7 @@ class SettingsController extends ChangeNotifier {
     final storedTheme = LocalStore.setting('colorTheme', '__eva_unset__');
     if (storedTheme == '__eva_unset__') {
       _colorTheme = ColorTheme.evaDefaultId;
-      LocalStore.writeSetting('colorTheme', _colorTheme);
+      unawaited(LocalStore.writeSetting('colorTheme', _colorTheme));
     } else {
       _colorTheme = storedTheme;
     }
