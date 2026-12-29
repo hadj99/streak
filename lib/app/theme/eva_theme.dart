@@ -95,6 +95,20 @@ extension EvaTokensX on BuildContext {
   bool get isEvaTheme => eva.isEva;
 }
 
+/// EVA-UI type faces bundled with the app (see pubspec `fonts:`).
+/// Barlow Condensed plays the registry's telop face, League Gothic its
+/// display numerals, Roboto Mono the terminal meta face. All three are
+/// Latin-only: [evaFallback] chains to the app style's own font so
+/// Arabic/CJK/Thai glyphs still render in the familiar face.
+const evaCondensedFamily = 'EvaCondensed';
+const evaDisplayFamily = 'EvaDisplay';
+const evaMonoFamily = 'EvaMono';
+
+List<String> evaFallback(String? base) => [
+      evaCondensedFamily,
+      if (base != null) base,
+    ];
+
 /// Picker metadata for one Eva variant: codename shown in the theme sheet.
 class EvaVariantInfo {
   const EvaVariantInfo(this.code, this.subtitle, this.jp);

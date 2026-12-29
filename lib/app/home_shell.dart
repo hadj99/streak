@@ -29,6 +29,7 @@ import 'package:streak/core/widgets/glass.dart';
 import 'package:streak/features/focus/state/focus_actions.dart';
 import 'package:streak/features/focus/state/focus_controller.dart';
 import 'package:streak/features/habits/data/habit.dart';
+import 'package:streak/features/habits/pages/all_notes_page.dart';
 import 'package:streak/features/habits/pages/day_timeline_page.dart';
 import 'package:streak/features/habits/pages/habit_details_page.dart';
 import 'package:streak/features/habits/pages/home_page.dart';
@@ -62,7 +63,7 @@ class HomeShell extends StatefulWidget {
   State<HomeShell> createState() => _HomeShellState();
 }
 
-enum _Tab { today, todos, plan, stats, settings }
+enum _Tab { today, todos, plan, stats, settings, notes }
 
 final _paneTab = ValueNotifier(_Tab.today);
 
@@ -365,6 +366,7 @@ class _HomeShellState extends State<HomeShell>
       if (settings.planningEnabled) _Tab.plan,
       _Tab.stats,
       _Tab.settings,
+      if (settings.notesEnabled) _Tab.notes,
     ];
     final current = tabs.contains(_tab) ? _tab : _Tab.today;
     _tabsNow = tabs;
@@ -485,6 +487,7 @@ Widget _pageOf(_Tab tab) => switch (tab) {
       _Tab.plan => const DayTimelinePage(),
       _Tab.stats => const StatisticsPage(),
       _Tab.settings => const SettingsPage(),
+      _Tab.notes => const AllNotesPage(embedded: true),
     };
 
 IconData _iconOf(_Tab tab) => switch (tab) {
@@ -493,6 +496,7 @@ IconData _iconOf(_Tab tab) => switch (tab) {
       _Tab.plan => LucideIcons.calendarClock,
       _Tab.stats => LucideIcons.chartColumn,
       _Tab.settings => LucideIcons.settings,
+      _Tab.notes => LucideIcons.notebookPen,
     };
 
 String _labelOf(BuildContext context, _Tab tab) => switch (tab) {
@@ -501,6 +505,7 @@ String _labelOf(BuildContext context, _Tab tab) => switch (tab) {
       _Tab.plan => context.l10n.plan_tab,
       _Tab.stats => context.l10n.stats,
       _Tab.settings => context.l10n.settings,
+      _Tab.notes => context.l10n.notes,
     };
 
 class _StableMedia extends StatefulWidget {
@@ -885,14 +890,14 @@ class _RailItem extends StatelessWidget {
         color: Colors.transparent,
         child: InkWell(
           onTap: onTap,
-          borderRadius: BorderRadius.circular(14),
+          borderRadius: BorderRadius.circular(context.eva.isEva ? 3 : 14),
           child: AnimatedContainer(
             duration: const Duration(milliseconds: 260),
             curve: Curves.easeOutCubic,
             padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 11),
             decoration: BoxDecoration(
               color: scheme.primary.withValues(alpha: selected ? 0.14 : 0),
-              borderRadius: BorderRadius.circular(14),
+              borderRadius: BorderRadius.circular(context.eva.isEva ? 3 : 14),
             ),
             child: compact
                 ? Tooltip(

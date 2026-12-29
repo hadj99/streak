@@ -77,6 +77,7 @@ class AppTheme {
     Color fill,
     Color foreground, {
     bool outline = false,
+    String? fallback,
   }) =>
       ButtonStyle(
         backgroundColor: WidgetStatePropertyAll(
@@ -96,9 +97,11 @@ class AppTheme {
         ),
         textStyle: WidgetStatePropertyAll(
           TextStyle(
-            fontSize: 14,
-            fontWeight: FontWeight.w800,
-            letterSpacing: 0.3,
+            fontFamily: evaCondensedFamily,
+            fontFamilyFallback: evaFallback(fallback),
+            fontSize: 15,
+            fontWeight: FontWeight.w700,
+            letterSpacing: 0.6,
             color: foreground,
           ),
         ),
@@ -118,6 +121,132 @@ class AppTheme {
       focusedBorder: edge(frame, 2),
       errorBorder: edge(soft, 1.5),
       focusedErrorBorder: edge(frame, 2),
+    );
+  }
+
+  /// EVA-UI type for a whole text theme: League Gothic display faces for
+  /// the big styles, Barlow Condensed telop for titles/body/labels, with
+  /// the app style's own font as fallback for non-Latin glyphs.
+  static TextTheme _evaTextTheme(TextTheme base, String? fallback) {
+    TextStyle? swap(
+      TextStyle? s,
+      String family, {
+      FontWeight? weight,
+      double? spacing,
+    }) =>
+        s?.copyWith(
+          fontFamily: family,
+          fontFamilyFallback: evaFallback(fallback),
+          fontWeight: weight ?? s.fontWeight,
+          letterSpacing: spacing ?? s.letterSpacing,
+        );
+    const display = FontWeight.w400;
+    return base.copyWith(
+      displayLarge: swap(base.displayLarge, evaDisplayFamily, weight: display),
+      displayMedium:
+          swap(base.displayMedium, evaDisplayFamily, weight: display),
+      displaySmall: swap(base.displaySmall, evaDisplayFamily, weight: display),
+      headlineLarge:
+          swap(base.headlineLarge, evaDisplayFamily, weight: display),
+      headlineMedium:
+          swap(base.headlineMedium, evaDisplayFamily, weight: display),
+      headlineSmall:
+          swap(base.headlineSmall, evaDisplayFamily, weight: display),
+      titleLarge: swap(base.titleLarge, evaCondensedFamily,
+          weight: FontWeight.w700),
+      titleMedium: swap(base.titleMedium, evaCondensedFamily,
+          weight: FontWeight.w600),
+      titleSmall: swap(base.titleSmall, evaCondensedFamily,
+          weight: FontWeight.w600),
+      bodyLarge: swap(base.bodyLarge, evaCondensedFamily),
+      bodyMedium: swap(base.bodyMedium, evaCondensedFamily),
+      bodySmall: swap(base.bodySmall, evaCondensedFamily),
+      labelLarge: swap(base.labelLarge, evaCondensedFamily,
+          weight: FontWeight.w700, spacing: 0.6),
+      labelMedium: swap(base.labelMedium, evaCondensedFamily,
+          weight: FontWeight.w600),
+      labelSmall: swap(base.labelSmall, evaCondensedFamily,
+          weight: FontWeight.w600),
+    );
+  }
+
+  /// Full EVA-UI chrome for Material surfaces: square shapes with the
+  /// monitor frame everywhere the theme can reach (the custom widgets
+  /// layer their own Eva details on top). Applied via [ThemeData.copyWith]
+  /// so classic/minimal/express keep their constructors untouched.
+  static ThemeData _evaWrap(
+    ThemeData data,
+    ColorScheme scheme,
+    EvaTokens tokens,
+    String? fallback,
+  ) {
+    final frame = tokens.frame;
+    RoundedRectangleBorder square(double r, double w) =>
+        RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(r),
+          side: BorderSide(color: frame, width: w),
+        );
+    return data.copyWith(
+      textTheme: _evaTextTheme(data.textTheme, fallback),
+      appBarTheme: data.appBarTheme.copyWith(
+        shape: Border(bottom: BorderSide(color: frame, width: 2)),
+      ),
+      chipTheme: ChipThemeData(shape: square(2, 1.5)),
+      tabBarTheme: TabBarThemeData(
+        indicator: UnderlineTabIndicator(
+          borderSide: BorderSide(color: frame, width: 2),
+        ),
+        indicatorSize: TabBarIndicatorSize.tab,
+      ),
+      segmentedButtonTheme: SegmentedButtonThemeData(
+        style: ButtonStyle(
+          shape: const WidgetStatePropertyAll(
+            RoundedRectangleBorder(
+              borderRadius: BorderRadius.all(Radius.circular(2)),
+            ),
+          ),
+          side: WidgetStatePropertyAll(
+            BorderSide(color: frame, width: 1.5),
+          ),
+        ),
+      ),
+      floatingActionButtonTheme: FloatingActionButtonThemeData(
+        shape: square(2, 2),
+      ),
+      popupMenuTheme: PopupMenuThemeData(shape: square(2, 2)),
+      menuTheme: MenuThemeData(
+        style: MenuStyle(
+          shape: WidgetStatePropertyAll(square(2, 2)),
+          backgroundColor:
+              WidgetStatePropertyAll(scheme.surfaceContainerHigh),
+        ),
+      ),
+      iconButtonTheme: IconButtonThemeData(
+        style: IconButton.styleFrom(shape: square(2, 1.5)),
+      ),
+      checkboxTheme: CheckboxThemeData(
+        shape: const RoundedRectangleBorder(
+          borderRadius: BorderRadius.all(Radius.circular(2)),
+        ),
+        side: BorderSide(color: frame, width: 1.5),
+      ),
+      datePickerTheme: DatePickerThemeData(
+        shape: square(EvaTokens.radius, 2),
+        backgroundColor: scheme.surfaceContainerHigh,
+      ),
+      tooltipTheme: TooltipThemeData(
+        decoration: BoxDecoration(
+          color: scheme.surfaceContainerHighest,
+          borderRadius: BorderRadius.circular(2),
+          border: Border.all(color: frame, width: 1.5),
+        ),
+        textStyle: TextStyle(
+          color: scheme.onSurface,
+          fontSize: 12,
+          fontFamily: evaMonoFamily,
+          fontFamilyFallback: evaFallback(fallback),
+        ),
+      ),
     );
   }
 
@@ -150,8 +279,9 @@ class AppTheme {
     );
   }
 
-  static ButtonStyle _expressButton(Color foreground, {bool sharp = false}) =>
-      ButtonStyle(
+  static ButtonStyle _expressButton(Color foreground, {bool sharp = false}) {
+    final style = ExpressType.headline.at(15, weight: 800, color: foreground);
+    return ButtonStyle(
         shape: WidgetStatePropertyAll(
           sharp
               ? const RoundedRectangleBorder(
@@ -163,9 +293,18 @@ class AppTheme {
           EdgeInsets.symmetric(horizontal: 24, vertical: 15),
         ),
         textStyle: WidgetStatePropertyAll(
-          ExpressType.headline.at(15, weight: 800, color: foreground),
+          sharp
+              ? style.copyWith(
+                  fontFamily: evaCondensedFamily,
+                  fontFamilyFallback: evaFallback(
+                    AppFont.of(ExpressType.family),
+                  ),
+                  letterSpacing: 0.6,
+                )
+              : style,
         ),
       );
+  }
 
   static ColorScheme expressScheme(Brightness brightness, Color seed) {
     final dark = brightness == Brightness.dark;
@@ -208,7 +347,7 @@ class AppTheme {
     final eva = evaTokens.isEva;
     final frame = evaTokens.frame;
 
-    return ThemeData(
+    final themeData = ThemeData(
       useMaterial3: true,
       brightness: brightness,
       colorScheme: scheme,
@@ -307,6 +446,9 @@ class AppTheme {
         labelBehavior: NavigationDestinationLabelBehavior.alwaysShow,
       ),
     );
+    return eva
+        ? _evaWrap(themeData, scheme, evaTokens, AppFont.of(ExpressType.family))
+        : themeData;
   }
 
   static ThemeData _build(
@@ -355,7 +497,7 @@ class AppTheme {
     final eva = evaTokens.isEva;
     final frame = evaTokens.frame;
 
-    return ThemeData(
+    final themeData = ThemeData(
       useMaterial3: true,
       brightness: brightness,
       colorScheme: scheme,
@@ -435,13 +577,21 @@ class AppTheme {
             : null,
       ),
       filledButtonTheme: FilledButtonThemeData(
-        style: eva ? _evaButton(scheme.primary, scheme.onPrimary) : null,
+        style: eva
+            ? _evaButton(scheme.primary, scheme.onPrimary, fallback: font)
+            : null,
       ),
       outlinedButtonTheme: OutlinedButtonThemeData(
-        style: eva ? _evaButton(scheme.primary, scheme.primary, outline: true) : null,
+        style: eva
+            ? _evaButton(scheme.primary, scheme.primary,
+                outline: true, fallback: font)
+            : null,
       ),
       textButtonTheme: TextButtonThemeData(
-        style: eva ? _evaButton(scheme.primary, scheme.primary, outline: true) : null,
+        style: eva
+            ? _evaButton(scheme.primary, scheme.primary,
+                outline: true, fallback: font)
+            : null,
       ),
       inputDecorationTheme: eva ? _evaInput(frame, evaTokens.frameSoft) : null,
       timePickerTheme: TimePickerThemeData(
@@ -465,5 +615,6 @@ class AppTheme {
         labelBehavior: NavigationDestinationLabelBehavior.alwaysShow,
       ),
     );
+    return eva ? _evaWrap(themeData, scheme, evaTokens, font) : themeData;
   }
 }

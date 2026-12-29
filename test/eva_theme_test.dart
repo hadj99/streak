@@ -167,4 +167,50 @@ void main() {
       expect(find.text('NOMINAL'), findsOneWidget);
     });
   });
+
+  group('Eva fonts and shapes (full theme)', () {
+    test('Eva text theme uses the bundled Eva faces with style fallback', () {
+      final theme = AppTheme.dark(null, 0, ColorTheme.evaNerv);
+      expect(theme.textTheme.bodyMedium?.fontFamily, evaCondensedFamily);
+      expect(
+        theme.textTheme.bodyMedium?.fontFamilyFallback,
+        contains(AppTheme.classicFont),
+      );
+      expect(theme.textTheme.headlineLarge?.fontFamily, evaDisplayFamily);
+      expect(theme.textTheme.titleLarge?.fontFamily, evaCondensedFamily);
+      expect(theme.textTheme.labelLarge?.fontFamily, evaCondensedFamily);
+    });
+
+    test('classic themes keep their own font', () {
+      final theme = AppTheme.dark(null, 0, ColorTheme.catppuccin);
+      expect(theme.textTheme.bodyMedium?.fontFamily, AppTheme.classicFont);
+    });
+
+    test('Eva Material shapes are square with frame borders', () {
+      final theme = AppTheme.dark(null, 0, ColorTheme.evaMagi);
+      final frame =
+          EvaTokens.forTheme(ColorTheme.evaMagi, Brightness.dark).frame;
+
+      final chip = theme.chipTheme.shape as RoundedRectangleBorder;
+      expect((chip.borderRadius as BorderRadius).topLeft.x, 2);
+      expect(chip.side.color, frame);
+
+      final fab =
+          theme.floatingActionButtonTheme.shape as RoundedRectangleBorder;
+      expect(fab.side.width, 2);
+
+      final menuShape =
+          theme.menuTheme.style?.shape?.resolve({}) as RoundedRectangleBorder?;
+      expect(menuShape, isNotNull);
+      expect((menuShape!.borderRadius as BorderRadius).topLeft.x, 2);
+
+      final segmented =
+          theme.segmentedButtonTheme.style?.shape?.resolve({});
+      expect(segmented, isA<RoundedRectangleBorder>());
+
+      final appBarShape = theme.appBarTheme.shape as Border?;
+      expect(appBarShape?.bottom.color, frame);
+      expect(appBarShape?.bottom.width, 2);
+    });
+  });
 }

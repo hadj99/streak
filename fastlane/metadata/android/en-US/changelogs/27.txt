@@ -1,0 +1,4 @@
+Streak 2.16.0
+
+- Evangelion-UI to the fullest: bundled Barlow Condensed / League Gothic / Roboto Mono typefaces in Eva themes, square framed chips, menus, tabs, switches and app-bar rules
+- New Notes tab (after Settings) with search and habit filters — respecting the existing notes setting
