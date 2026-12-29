@@ -102,6 +102,17 @@ class ColorTheme {
 
   static const customId = 'custom';
 
+  /// Evangelion-UI variants, ported from the EVA-UI shadcn registry
+  /// (https://www.ff.bio/r/eva-all.json). The registry's original monitor
+  /// palette — orange `#F08724` frame, cream `#F4E8DC` ink, near-black
+  /// `#060405` ground, mint `#5EE39B`, signal red `#E31C18` — is expressed
+  /// here as three switchable variants (see `eva_theme.dart`).
+  static bool isEva(String? id) => id != null && id.startsWith('eva_');
+
+  static const evaDefaultId = 'eva_nerv';
+
+  static bool isEvaTheme(ColorTheme? theme) => isEva(theme?.id);
+
   static ColorTheme? custom(Map<String, dynamic> saved) {
     if (saved.isEmpty) return null;
     ThemeColors side(String key, ThemeColors base) => ThemeColors.fromMap(
@@ -118,7 +129,120 @@ class ColorTheme {
     );
   }
 
-  static const all = [catppuccin, tokyoNight, nord, gruvbox, rosePine];
+  static const all = [
+    evaNerv,
+    eva02,
+    evaMagi,
+    catppuccin,
+    tokyoNight,
+    nord,
+    gruvbox,
+    rosePine,
+  ];
+
+  /// EVA-01 / NERV operations: deep violet ground, acid-green accent,
+  /// orange monitor frame (see `EvaTokens`).
+  static const evaNerv = ColorTheme(
+    id: 'eva_nerv',
+    name: 'EVA-01 · NERV',
+    light: ThemeColors(
+      background: Color(0xFFEFE9F7),
+      card: Color(0xFFFFFFFF),
+      high: Color(0xFFE4D8F5),
+      highest: Color(0xFFD3BEED),
+      outline: Color(0xFFB79AD8),
+      text: Color(0xFF2A1450),
+      muted: Color(0xFF6E5596),
+      accent: Color(0xFF6D28D9),
+      success: Color(0xFF128A4C),
+      warning: Color(0xFFB85C0E),
+      danger: Color(0xFFD92323),
+      info: Color(0xFF0369A1),
+    ),
+    dark: ThemeColors(
+      background: Color(0xFF140826),
+      card: Color(0xFF221036),
+      high: Color(0xFF2E1849),
+      highest: Color(0xFF3F2263),
+      outline: Color(0xFF6D3FA3),
+      text: Color(0xFFF5EBFF),
+      muted: Color(0xFFB49BD9),
+      accent: Color(0xFF9EE86E),
+      success: Color(0xFF5EE39B),
+      warning: Color(0xFFF08724),
+      danger: Color(0xFFFF2A1F),
+      info: Color(0xFF6AD3FF),
+    ),
+  );
+
+  /// EVA-02 combat colors: black ground, signal red/orange accent.
+  static const eva02 = ColorTheme(
+    id: 'eva_02',
+    name: 'EVA-02 · Combat',
+    light: ThemeColors(
+      background: Color(0xFFF9ECE6),
+      card: Color(0xFFFFF6F1),
+      high: Color(0xFFF3DCCB),
+      highest: Color(0xFFEAC3AC),
+      outline: Color(0xFFD29B7E),
+      text: Color(0xFF3D130B),
+      muted: Color(0xFF96604A),
+      accent: Color(0xFFC81E12),
+      success: Color(0xFF128A4C),
+      warning: Color(0xFFB95E06),
+      danger: Color(0xFFC81E12),
+      info: Color(0xFFB45309),
+    ),
+    dark: ThemeColors(
+      background: Color(0xFF0D0605),
+      card: Color(0xFF1D0F0C),
+      high: Color(0xFF2C1712),
+      highest: Color(0xFF3E211A),
+      outline: Color(0xFF7A3B2A),
+      text: Color(0xFFFFE9DC),
+      muted: Color(0xFFC79A86),
+      accent: Color(0xFFFF4A24),
+      success: Color(0xFF5EE39B),
+      warning: Color(0xFFF08724),
+      danger: Color(0xFFFF2E1F),
+      info: Color(0xFFFFB03A),
+    ),
+  );
+
+  /// MAGI / original monitor: the EVA-UI registry palette as-is —
+  /// `#060405` ground, `#F08724` frame, `#F4E8DC` ink, `#F3D76A` lock trace.
+  static const evaMagi = ColorTheme(
+    id: 'eva_magi',
+    name: 'MAGI · Original',
+    light: ThemeColors(
+      background: Color(0xFFF4E8DC),
+      card: Color(0xFFFFFBF4),
+      high: Color(0xFFEADCC6),
+      highest: Color(0xFFDCC7A6),
+      outline: Color(0xFFC49A67),
+      text: Color(0xFF241407),
+      muted: Color(0xFF7A6248),
+      accent: Color(0xFFC05E0E),
+      success: Color(0xFF0E7A3E),
+      warning: Color(0xFF9A7B00),
+      danger: Color(0xFFC1140F),
+      info: Color(0xFF8A6D1A),
+    ),
+    dark: ThemeColors(
+      background: Color(0xFF060405),
+      card: Color(0xFF14100C),
+      high: Color(0xFF201913),
+      highest: Color(0xFF2E241A),
+      outline: Color(0xFF8A5A28),
+      text: Color(0xFFF4E8DC),
+      muted: Color(0xFFB3A08A),
+      accent: Color(0xFFF08724),
+      success: Color(0xFF5EE39B),
+      warning: Color(0xFFF3D76A),
+      danger: Color(0xFFF02818),
+      info: Color(0xFFFFD98A),
+    ),
+  );
 
   static const catppuccin = ColorTheme(
     id: 'catppuccin',

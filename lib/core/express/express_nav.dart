@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:streak/app/theme/app_tokens.dart';
+import 'package:streak/app/theme/eva_theme.dart';
 import 'package:streak/core/express/express_motion.dart';
 import 'package:streak/core/express/express_type.dart';
 import 'package:streak/core/express/express_shapes.dart';
@@ -40,7 +41,10 @@ class ExpressNavBar extends StatelessWidget {
           scheme.primary.withValues(alpha: dark ? 0.22 : 0.16),
           dark ? scheme.surface : Colors.white,
         ),
-        borderRadius: BorderRadius.circular(34),
+        borderRadius: BorderRadius.circular(context.eva.isEva ? 4 : 34),
+        border: context.eva.isEva
+            ? Border.all(color: context.eva.frame, width: 2)
+            : null,
         boxShadow: [
           BoxShadow(
             color: Colors.black.withValues(alpha: dark ? 0.42 : 0.14),
@@ -122,7 +126,7 @@ class _NavPill extends StatelessWidget {
           padding: EdgeInsets.symmetric(horizontal: selected && labeled ? 18 : 15),
           decoration: BoxDecoration(
             color: selected ? scheme.primary : Colors.transparent,
-            borderRadius: BorderRadius.circular(24),
+            borderRadius: BorderRadius.circular(context.eva.isEva ? 3 : 24),
           ),
           child: Row(
             mainAxisSize: MainAxisSize.min,
@@ -264,7 +268,9 @@ class _RailPillState extends State<_RailPill> {
             color: selected
                 ? scheme.primary
                 : scheme.primary.withValues(alpha: _hover ? 0.16 : 0.06),
-            borderRadius: BorderRadius.circular(selected ? 24 : 14),
+            borderRadius: BorderRadius.circular(
+              context.eva.isEva ? 3 : (selected ? 24 : 14),
+            ),
           ),
           child: Tooltip(
             message: widget.compact ? item.label : '',

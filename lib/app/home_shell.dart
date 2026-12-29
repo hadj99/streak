@@ -6,6 +6,8 @@ import 'package:flutter/services.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:provider/provider.dart';
 import 'package:streak/app/theme/app_tokens.dart';
+import 'package:streak/app/theme/eva_theme.dart';
+import 'package:streak/core/eva/eva_kit.dart';
 import 'package:streak/app/classic_nav_bar.dart';
 import 'package:streak/core/express/express_nav.dart';
 import 'package:streak/core/express/express_shapes.dart';
@@ -828,8 +830,10 @@ class _RailBrand extends StatelessWidget {
           ),
           if (!compact) ...[
           const SizedBox(width: 10),
+          if (context.eva.isEva) const EvaTag('NERV'),
+          if (context.eva.isEva) const SizedBox(width: 8),
           Text(
-            'Streak',
+            context.eva.isEva ? 'STREAK' : 'Streak',
             style: settings.isExpressStyle
                 ? ExpressType.headline.at(
                     17,

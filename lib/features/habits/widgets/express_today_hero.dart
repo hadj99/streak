@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:streak/app/theme/app_tokens.dart';
+import 'package:streak/app/theme/eva_theme.dart';
+import 'package:streak/core/eva/eva_kit.dart';
 import 'package:streak/core/express/express_motion.dart';
 import 'package:streak/core/express/express_surface.dart';
 import 'package:streak/core/express/express_tabs.dart';
@@ -60,6 +62,24 @@ class ExpressTodayHero extends StatelessWidget {
       consistency += habit.consistency;
     }
     if (habits.isNotEmpty) consistency = (consistency / habits.length).round();
+
+    // EVA-UI: the wave hero becomes the sync monitor (readouts + meter).
+    if (showProgress && context.eva.isEva) {
+      return EvaSyncPanel(
+        dateLabel: _date(context),
+        source: _greeting(context),
+        statusText: total == 0
+            ? context.l10n.no_habits_yet
+            : allDone
+                ? context.l10n.all_done_today
+                : context.l10n.x_of_y_completed('$done', '$total'),
+        done: done,
+        total: total,
+        ratio: ratio,
+        streakValue: '$streak',
+        streakLabel: context.l10n.current_streak,
+      );
+    }
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
