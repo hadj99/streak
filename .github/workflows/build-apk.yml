@@ -65,8 +65,8 @@ jobs:
           n=0
           while IFS= read -r line; do
             case "$line" in
-              error*) echo "::error::$line"; n=$((n + 1)) ;;
-              warning*) echo "::warning::$line"; n=$((n + 1)) ;;
+              *"error •"*) echo "::error::$line"; n=$((n + 1)) ;;
+              *"warning •"*) echo "::warning::$line"; n=$((n + 1)) ;;
             esac
             [ "$n" -ge 40 ] && break
           done < "$RUNNER_TEMP/analyze.txt"
