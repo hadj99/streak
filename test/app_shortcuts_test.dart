@@ -3,6 +3,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:streak/app/home_shell.dart';
 import 'package:streak/core/shortcuts/app_shortcuts.dart';
+import 'package:streak/features/habits/pages/all_notes_page.dart';
 import 'package:streak/features/habits/pages/habit_form_page.dart';
 import 'package:streak/features/habits/pages/home_page.dart';
 import 'package:streak/features/settings/pages/settings_page.dart';
@@ -64,8 +65,10 @@ void main() {
       (tester) async {
     await shell(tester);
 
+    // Shift+Tab wraps to the last tab — Notes since the Notes tab was
+    // added after Settings.
     await chord(tester, LogicalKeyboardKey.tab, shift: true);
-    expect(find.byType(SettingsPage), findsOneWidget);
+    expect(find.byType(AllNotesPage), findsOneWidget);
 
     await chord(tester, LogicalKeyboardKey.tab);
     expect(find.byType(HomePage), findsOneWidget);
