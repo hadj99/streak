@@ -138,6 +138,25 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
 
+      # Fail fast with a clear message instead of a cryptic Gradle keystore
+      # error deep in the build when the signing secrets are not configured.
+      - name: Check signing secrets
+        env:
+          KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
+          KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
+          KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
+        run: |
+          missing=""
+          [ -z "$KEYSTORE_BASE64" ] && missing="$missing KEYSTORE_BASE64"
+          [ -z "$KEYSTORE_PASSWORD" ] && missing="$missing KEYSTORE_PASSWORD"
+          [ -z "$KEY_PASSWORD" ] && missing="$missing KEY_PASSWORD"
+          [ -z "$KEY_ALIAS" ] && missing="$missing KEY_ALIAS"
+          if [ -n "$missing" ]; then
+            echo "::error::Missing release signing secrets:$missing — add them in Settings > Secrets > Actions, then re-dispatch this workflow."
+            exit 1
+          fi
+
       - name: Set up Java
         uses: actions/setup-java@v4
         with:
@@ -189,7 +208,16 @@ jobs:
       # --split-debug-info moves the path-laden debug symbols out of libapp.so so it
       # builds deterministically. F-Droid uses the same flag.
       - name: Build split APKs
-        run: flutter build apk --release --split-per-abi --split-debug-info=build/symbols
+        run: |
+          set -o pipefail
+          flutter build apk --release --split-per-abi --split-debug-info=build/symbols 2>&1 | tee "$RUNNER_TEMP/build.txt"
+
+      - name: Publish build errors
+        if: failure()
+        run: |
+          grep -E "FAILURE|What went wrong|Execution failed|error:|Keystore|SigningConfig|Caused by|Exception" "$RUNNER_TEMP/build.txt" | tail -n 30 | while IFS= read -r line; do
+            echo "::error::$line"
+          done || true
 
       - name: Rename APKs
         run: |
