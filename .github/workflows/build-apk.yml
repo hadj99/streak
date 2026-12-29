@@ -86,7 +86,7 @@ jobs:
         if: failure()
         run: |
           {
-            grep -E "\[E\]|Some tests failed" "$RUNNER_TEMP/test.txt" || true
+            grep -E "\[E\]|Some tests failed|timed out|Timeout|Failed to load" "$RUNNER_TEMP/test.txt" || true
             grep -A6 "EXCEPTION CAUGHT" "$RUNNER_TEMP/test.txt" || true
             grep -E "Expected:|Actual:|Which:" "$RUNNER_TEMP/test.txt" || true
           } | tail -n 40 | while IFS= read -r line; do

@@ -1,5 +1,3 @@
-import 'dart:async';
-
 import 'package:flutter/material.dart';
 import 'package:home_widget/home_widget.dart';
 import 'package:streak/app/app_lock_pin.dart';
@@ -67,16 +65,15 @@ class SettingsController extends ChangeNotifier {
     _profilePhoto = LocalStore.setting('profilePhoto', '');
     _appIcon = LocalStore.setting('appIcon', 0);
     _accentColor = LocalStore.setting('accentColor', AppPalette.brand.toARGB32());
-    // First run (nothing stored yet) defaults to the EVA-01 NERV variant.
-    // A stored '' still means the original default theme, so users who
-    // picked it explicitly are not trapped back into Eva on reload.
+    // First run (nothing stored yet) defaults to the EVA-01 NERV variant —
+    // in memory only, no write here. A stored '' still means the original
+    // default theme, so users who picked it explicitly are not trapped
+    // back into Eva on reload. (No async write in _load: controllers are
+    // also created synchronously inside widget tests.)
     final storedTheme = LocalStore.setting('colorTheme', '__eva_unset__');
-    if (storedTheme == '__eva_unset__') {
-      _colorTheme = ColorTheme.evaDefaultId;
-      unawaited(LocalStore.writeSetting('colorTheme', _colorTheme));
-    } else {
-      _colorTheme = storedTheme;
-    }
+    _colorTheme = storedTheme == '__eva_unset__'
+        ? ColorTheme.evaDefaultId
+        : storedTheme;
     _customTheme = ColorTheme.custom(LocalStore.settingMap('customTheme'));
     _heatmapMode = LocalStore.setting('heatmapMode', 0);
     _todayCategory = LocalStore.setting('todayCategory', '');
