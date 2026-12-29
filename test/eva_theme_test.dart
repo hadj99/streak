@@ -79,7 +79,7 @@ void main() {
       test('style $style gets square framed cards and EvaTokens', () {
         final theme =
             AppTheme.dark(null, style, ColorTheme.evaNerv);
-        final eva = theme.extensions.whereType<EvaTokens>().single;
+        final eva = theme.extension<EvaTokens>()!;
         expect(eva.isEva, isTrue);
 
         final shape = theme.cardTheme.shape as RoundedRectangleBorder;
@@ -92,7 +92,7 @@ void main() {
 
     test('classic themes keep their rounded cards and plain tokens', () {
       final theme = AppTheme.dark(null, 0, ColorTheme.catppuccin);
-      final eva = theme.extensions.whereType<EvaTokens>().single;
+      final eva = theme.extension<EvaTokens>()!;
       expect(eva.isEva, isFalse);
       final shape = theme.cardTheme.shape as RoundedRectangleBorder;
       expect((shape.borderRadius as BorderRadius).topLeft.x, 24);
