@@ -57,11 +57,19 @@ jobs:
           set -o pipefail
           flutter analyze --no-fatal-infos 2>&1 | tee "$RUNNER_TEMP/analyze.txt"
 
-      # Surface the analyzer output in the run summary (the log view is not
-      # always reachable, the summary is).
+      # Surface the analyzer findings as annotations (readable via the API
+      # even when the log download is not), plus the run summary for the UI.
       - name: Publish analyze output
         if: always()
         run: |
+          n=0
+          while IFS= read -r line; do
+            case "$line" in
+              error*) echo "::error::$line"; n=$((n + 1)) ;;
+              warning*) echo "::warning::$line"; n=$((n + 1)) ;;
+            esac
+            [ "$n" -ge 40 ] && break
+          done < "$RUNNER_TEMP/analyze.txt"
           {
             echo '## flutter analyze'
             echo '```'
