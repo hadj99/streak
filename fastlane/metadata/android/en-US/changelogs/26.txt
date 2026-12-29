@@ -1,0 +1,5 @@
+Streak 2.15.0
+
+- New Evangelion-UI themes: EVA-01 NERV, EVA-02 Combat and MAGI Original, switchable in Settings > Color theme. Square monitor frames, sync-rate readout on Today, status plates and a scanline grid background
+- Streak x NERV branding in the rail and onboarding when an Eva theme is on
+- The original themes are still there under Classic themes

@@ -65,7 +65,16 @@ class SettingsController extends ChangeNotifier {
     _profilePhoto = LocalStore.setting('profilePhoto', '');
     _appIcon = LocalStore.setting('appIcon', 0);
     _accentColor = LocalStore.setting('accentColor', AppPalette.brand.toARGB32());
-    _colorTheme = LocalStore.setting('colorTheme', '');
+    // First run (nothing stored yet) defaults to the EVA-01 NERV variant.
+    // A stored '' still means the original default theme, so users who
+    // picked it explicitly are not trapped back into Eva on reload.
+    final storedTheme = LocalStore.setting('colorTheme', '__eva_unset__');
+    if (storedTheme == '__eva_unset__') {
+      _colorTheme = ColorTheme.evaDefaultId;
+      LocalStore.writeSetting('colorTheme', _colorTheme);
+    } else {
+      _colorTheme = storedTheme;
+    }
     _customTheme = ColorTheme.custom(LocalStore.settingMap('customTheme'));
     _heatmapMode = LocalStore.setting('heatmapMode', 0);
     _todayCategory = LocalStore.setting('todayCategory', '');
@@ -327,6 +336,9 @@ class SettingsController extends ChangeNotifier {
   ColorTheme? get colorTheme => _colorTheme == ColorTheme.customId
       ? _customTheme
       : ColorTheme.byId(_colorTheme);
+
+  /// An EVA-UI variant (EVA-01 / EVA-02 / MAGI) is the active color theme.
+  bool get isEvaTheme => ColorTheme.isEva(_colorTheme);
 
   ColorTheme? get customTheme => _customTheme;
 

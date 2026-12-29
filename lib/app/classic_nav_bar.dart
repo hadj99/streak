@@ -6,6 +6,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/physics.dart';
 import 'package:provider/provider.dart';
 import 'package:streak/app/theme/app_tokens.dart';
+import 'package:streak/app/theme/eva_theme.dart';
 import 'package:streak/features/settings/state/settings_controller.dart';
 
 typedef ClassicNavItem = ({IconData icon, String label});
@@ -155,7 +156,7 @@ class _ClassicNavBarState extends State<ClassicNavBar>
             width: width,
             height: _height,
             decoration: BoxDecoration(
-              borderRadius: BorderRadius.circular(_height / 2),
+              borderRadius: BorderRadius.circular(context.eva.isEva ? 6 : _height / 2),
               boxShadow: [
                 BoxShadow(
                   color: Colors.black.withValues(alpha: dark ? 0.45 : 0.12),
@@ -170,7 +171,7 @@ class _ClassicNavBarState extends State<ClassicNavBar>
               ],
             ),
             child: ClipRRect(
-              borderRadius: BorderRadius.circular(_height / 2),
+              borderRadius: BorderRadius.circular(context.eva.isEva ? 6 : _height / 2),
               child: BackdropFilter(
                 enabled: glass,
                 filter: ImageFilter.blur(sigmaX: 22, sigmaY: 22),
@@ -179,7 +180,7 @@ class _ClassicNavBarState extends State<ClassicNavBar>
                     color: scheme.surface.withValues(
                       alpha: glass ? (dark ? 0.7 : 0.78) : 0.97,
                     ),
-                    borderRadius: BorderRadius.circular(_height / 2),
+                    borderRadius: BorderRadius.circular(context.eva.isEva ? 6 : _height / 2),
                     border: Border.all(
                       color: dark
                           ? Colors.white.withValues(alpha: 0.09)
@@ -206,7 +207,7 @@ class _ClassicNavBarState extends State<ClassicNavBar>
                             child: DecoratedBox(
                               decoration: BoxDecoration(
                                 borderRadius:
-                                    BorderRadius.circular(lensHeight / 2),
+                                    BorderRadius.circular(context.eva.isEva ? 3 : lensHeight / 2),
                                 color: Color.lerp(
                                   scheme.primary.withValues(
                                     alpha: dark ? 0.2 : 0.13,

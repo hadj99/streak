@@ -3,6 +3,8 @@ import 'dart:math' as math;
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 import 'package:streak/app/theme/app_tokens.dart';
+import 'package:streak/app/theme/eva_theme.dart';
+import 'package:streak/core/eva/eva_kit.dart';
 import 'package:streak/core/i18n/l10n.dart';
 import 'package:streak/core/extensions/date_extensions.dart';
 import 'package:streak/features/habits/widgets/today_intro.dart';
@@ -89,6 +91,30 @@ class _TodayProgressState extends State<TodayProgress>
     final done = widget.done;
     final total = widget.total;
     final allDone = total > 0 && done == total;
+    final statusText = total == 0
+        ? context.l10n.no_habits_yet
+        : allDone
+            ? context.l10n.all_done_today
+            : context.l10n.x_of_y_completed('$done', '$total');
+
+    // EVA-UI: the progress ring becomes the sync monitor (readouts + meter).
+    if (context.eva.isEva) {
+      return AnimatedBuilder(
+        animation: _curve,
+        builder: (context, _) {
+          final ratio = MediaQuery.disableAnimationsOf(context)
+              ? widget.ratio
+              : _shown;
+          return EvaSyncPanel(
+            dateLabel: _today(context),
+            statusText: statusText,
+            done: done,
+            total: total,
+            ratio: ratio,
+          );
+        },
+      );
+    }
 
     return Card(
       child: Padding(

@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:provider/provider.dart';
 import 'package:streak/app/theme/app_tokens.dart';
+import 'package:streak/app/theme/eva_theme.dart';
+import 'package:streak/core/eva/eva_kit.dart';
 import 'package:streak/core/i18n/l10n.dart';
 import 'package:streak/core/minimal/minimal_type.dart';
 import 'package:streak/core/widgets/entrance.dart';
@@ -298,15 +300,19 @@ class _Welcome extends StatelessWidget {
         Text(_kickerText(context, l10n.onb_kicker), style: _kicker(context)),
         const SizedBox(height: 6),
         Text(
-          'Streak',
+          context.eva.isEva ? 'STREAK' : 'Streak',
           style: TextStyle(
             fontSize: 46,
             height: 1,
             fontWeight: FontWeight.w800,
-            letterSpacing: -1.2,
+            letterSpacing: context.eva.isEva ? 2.5 : -1.2,
             color: context.colors.onSurface,
           ),
         ),
+        if (context.eva.isEva) ...[
+          const SizedBox(height: 10),
+          const EvaTag('SYNC MONITOR'),
+        ],
         const SizedBox(height: 14),
         Text(
           l10n.onb_blurb,

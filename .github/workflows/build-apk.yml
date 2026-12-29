@@ -69,6 +69,16 @@ jobs:
           mv app-armeabi-v7a-release.apk   Streak-armeabi-v7a.apk
           mv app-x86_64-release.apk        Streak-x86_64.apk
 
+      # Debug APKs signed with the debug key: installable test builds, so a
+      # change can be tried on a phone without the release keystore.
+      - name: Build debug split APKs
+        run: |
+          flutter build apk --debug --split-per-abi
+          cd build/app/outputs/flutter-apk
+          mv app-arm64-v8a-debug.apk   Streak-arm64-v8a-debug.apk
+          mv app-armeabi-v7a-debug.apk Streak-armeabi-v7a-debug.apk
+          mv app-x86_64-debug.apk      Streak-x86_64-debug.apk
+
       - name: Upload APK artifacts
         uses: actions/upload-artifact@v4
         with:
@@ -153,6 +163,16 @@ jobs:
           mv app-armeabi-v7a-release.apk   Streak-armeabi-v7a.apk
           mv app-x86_64-release.apk        Streak-x86_64.apk
 
+      # Test builds next to the signed release APKs, for trying a release
+      # candidate on a phone without replacing the installed production app.
+      - name: Build debug split APKs
+        run: |
+          flutter build apk --debug --split-per-abi
+          cd build/app/outputs/flutter-apk
+          mv app-arm64-v8a-debug.apk   Streak-arm64-v8a-debug.apk
+          mv app-armeabi-v7a-debug.apk Streak-armeabi-v7a-debug.apk
+          mv app-x86_64-debug.apk      Streak-x86_64-debug.apk
+
       - name: Publish GitHub Release
         uses: softprops/action-gh-release@v2
         with:
@@ -163,6 +183,9 @@ jobs:
             build/app/outputs/flutter-apk/Streak-arm64-v8a.apk
             build/app/outputs/flutter-apk/Streak-armeabi-v7a.apk
             build/app/outputs/flutter-apk/Streak-x86_64.apk
+            build/app/outputs/flutter-apk/Streak-arm64-v8a-debug.apk
+            build/app/outputs/flutter-apk/Streak-armeabi-v7a-debug.apk
+            build/app/outputs/flutter-apk/Streak-x86_64-debug.apk
 
   windows:
     name: Build Windows

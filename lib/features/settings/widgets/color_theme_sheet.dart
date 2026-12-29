@@ -5,6 +5,8 @@ import 'package:streak/app/theme/app_palette.dart';
 import 'package:streak/app/theme/app_theme.dart';
 import 'package:streak/app/theme/app_tokens.dart';
 import 'package:streak/app/theme/color_themes.dart';
+import 'package:streak/app/theme/eva_theme.dart';
+import 'package:streak/core/eva/eva_kit.dart';
 import 'package:streak/core/i18n/l10n.dart';
 import 'package:streak/core/widgets/sheet_type.dart';
 import 'package:streak/features/settings/state/settings_controller.dart';
@@ -62,7 +64,27 @@ Future<void> showColorThemeSheet(BuildContext context) {
                     selected: current == null,
                     onTap: () => s.setColorTheme(null),
                   ),
-                  for (final theme in ColorTheme.all)
+                  const SizedBox(height: 6),
+                  const EvaTag('EVANGELION-UI'),
+                  const SizedBox(height: 10),
+                  for (final theme in ColorTheme.all.where(
+                    (t) => ColorTheme.isEva(t.id),
+                  ))
+                    _ThemeCard(
+                      name: theme.name,
+                      subtitle: evaVariantInfo[theme.id]?.subtitle,
+                      jp: evaVariantInfo[theme.id]?.jp,
+                      colors: theme.of(brightness),
+                      selected: current?.id == theme.id,
+                      sharp: true,
+                      onTap: () => s.setColorTheme(theme),
+                    ),
+                  const SizedBox(height: 2),
+                  const EvaTag('CLASSIC THEMES'),
+                  const SizedBox(height: 10),
+                  for (final theme in ColorTheme.all.where(
+                    (t) => !ColorTheme.isEva(t.id),
+                  ))
                     _ThemeCard(
                       name: theme.name,
                       colors: theme.of(brightness),
@@ -113,12 +135,20 @@ class _ThemeCard extends StatelessWidget {
     required this.selected,
     required this.onTap,
     this.editable = false,
+    this.sharp = false,
+    this.subtitle,
+    this.jp,
   });
 
   final String name;
   final ThemeColors colors;
   final bool selected;
   final bool editable;
+
+  /// Eva cards render square, like the registry plates.
+  final bool sharp;
+  final String? subtitle;
+  final String? jp;
   final VoidCallback onTap;
 
   @override
@@ -137,7 +167,7 @@ class _ThemeCard extends StatelessWidget {
             padding: const EdgeInsets.all(12),
             decoration: BoxDecoration(
               color: colors.background,
-              borderRadius: BorderRadius.circular(18),
+              borderRadius: BorderRadius.circular(sharp ? 3 : 18),
               border: Border.all(color: ring, width: selected ? 2 : 1),
             ),
             child: Row(
@@ -147,17 +177,54 @@ class _ThemeCard extends StatelessWidget {
                     padding: const EdgeInsets.fromLTRB(12, 10, 12, 10),
                     decoration: BoxDecoration(
                       color: colors.card,
-                      borderRadius: BorderRadius.circular(12),
+                      borderRadius: BorderRadius.circular(sharp ? 2 : 12),
+                      border: sharp
+                          ? Border.all(color: colors.outline, width: 1.5)
+                          : null,
                     ),
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Text(
-                          name,
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: sheetHeadingStyle(context, color: colors.text),
+                        Row(
+                          children: [
+                            Expanded(
+                              child: Text(
+                                name,
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: sheetHeadingStyle(
+                                  context,
+                                  color: colors.text,
+                                ),
+                              ),
+                            ),
+                            if (jp != null)
+                              Text(
+                                jp!,
+                                style: TextStyle(
+                                  color: colors.muted,
+                                  fontSize: 12,
+                                  fontWeight: FontWeight.w800,
+                                  fontFamily: 'serif',
+                                  fontFamilyFallback: const [
+                                    'Noto Serif CJK JP',
+                                  ],
+                                ),
+                              ),
+                          ],
                         ),
+                        if (subtitle != null)
+                          Text(
+                            subtitle!,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: TextStyle(
+                              color: colors.muted,
+                              fontSize: 11,
+                              fontFamily: 'monospace',
+                              fontFamilyFallback: const ['Menlo', 'Courier'],
+                            ),
+                          ),
                         const SizedBox(height: 8),
                         Row(
                           children: [

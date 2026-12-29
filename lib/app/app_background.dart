@@ -3,6 +3,8 @@ import 'dart:ui' show PointMode;
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:streak/app/theme/app_palette.dart';
+import 'package:streak/app/theme/eva_theme.dart';
+import 'package:streak/core/eva/eva_kit.dart';
 import 'package:streak/core/widgets/cover_image.dart';
 import 'package:streak/features/settings/state/settings_controller.dart';
 
@@ -17,6 +19,7 @@ class AppBackground extends StatelessWidget {
     final themed = settings.colorTheme != null;
     final scheme = Theme.of(context).colorScheme;
 
+    final eva = context.eva;
     return Stack(
       fit: StackFit.expand,
       children: [
@@ -30,6 +33,16 @@ class AppBackground extends StatelessWidget {
           glow: themed ? scheme.surfaceContainerHigh : null,
           dotAlpha: settings.isMinimalStyle ? 0.06 : null,
         ),
+        // EVA-UI monitor grid + scanlines sit over the flat themed ground
+        // (never over a custom photo backdrop).
+        if (eva.isEva && settings.appBackground != 4)
+          Positioned.fill(
+            child: IgnorePointer(
+              child: RepaintBoundary(
+                child: CustomPaint(painter: EvaGridPainter(eva.frame)),
+              ),
+            ),
+          ),
         child,
       ],
     );

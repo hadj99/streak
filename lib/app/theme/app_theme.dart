@@ -6,6 +6,7 @@ import 'package:streak/app/theme/app_font.dart';
 import 'package:streak/app/theme/app_palette.dart';
 import 'package:streak/app/theme/app_tokens.dart';
 import 'package:streak/app/theme/color_themes.dart';
+import 'package:streak/app/theme/eva_theme.dart';
 import 'package:streak/core/express/express_type.dart';
 import 'package:streak/core/minimal/minimal_type.dart';
 import 'package:streak/core/utils/responsive.dart';
@@ -66,6 +67,60 @@ class AppTheme {
           muted: c.muted,
         );
 
+  static EvaTokens _evaTokens(bool isDark, ColorTheme? theme) => EvaTokens
+      .forTheme(theme, isDark ? Brightness.dark : Brightness.light);
+
+  /// EVA-UI chrome: square corners, the orange monitor frame as the
+  /// border colour. Only returned for Eva variants; other themes keep
+  /// their rounded defaults.
+  static ButtonStyle _evaButton(
+    Color fill,
+    Color foreground, {
+    bool outline = false,
+  }) =>
+      ButtonStyle(
+        backgroundColor: WidgetStatePropertyAll(
+          outline ? Colors.transparent : fill,
+        ),
+        foregroundColor: WidgetStatePropertyAll(foreground),
+        side: outline
+            ? WidgetStatePropertyAll(BorderSide(color: fill, width: 1.5))
+            : const WidgetStatePropertyAll(BorderSide.none),
+        shape: const WidgetStatePropertyAll(
+          RoundedRectangleBorder(
+            borderRadius: BorderRadius.all(Radius.circular(2)),
+          ),
+        ),
+        padding: const WidgetStatePropertyAll(
+          EdgeInsets.symmetric(horizontal: 24, vertical: 14),
+        ),
+        textStyle: WidgetStatePropertyAll(
+          TextStyle(
+            fontSize: 14,
+            fontWeight: FontWeight.w800,
+            letterSpacing: 0.3,
+            color: foreground,
+          ),
+        ),
+      );
+
+  static InputDecorationThemeData _evaInput(
+    Color frame,
+    Color soft,
+  ) {
+    OutlineInputBorder edge(Color color, double width) => OutlineInputBorder(
+          borderRadius: BorderRadius.circular(2),
+          borderSide: BorderSide(color: color, width: width),
+        );
+    return InputDecorationThemeData(
+      border: edge(soft, 1.5),
+      enabledBorder: edge(soft, 1.5),
+      focusedBorder: edge(frame, 2),
+      errorBorder: edge(soft, 1.5),
+      focusedErrorBorder: edge(frame, 2),
+    );
+  }
+
   static BorderSide cardEdge(bool isDark) => BorderSide(
         color: isDark
             ? Colors.white.withValues(alpha: 0.06)
@@ -95,8 +150,15 @@ class AppTheme {
     );
   }
 
-  static ButtonStyle _expressButton(Color foreground) => ButtonStyle(
-        shape: const WidgetStatePropertyAll(StadiumBorder()),
+  static ButtonStyle _expressButton(Color foreground, {bool sharp = false}) =>
+      ButtonStyle(
+        shape: WidgetStatePropertyAll(
+          sharp
+              ? const RoundedRectangleBorder(
+                  borderRadius: BorderRadius.all(Radius.circular(2)),
+                )
+              : const StadiumBorder(),
+        ),
         padding: const WidgetStatePropertyAll(
           EdgeInsets.symmetric(horizontal: 24, vertical: 15),
         ),
@@ -134,13 +196,17 @@ class AppTheme {
   static ThemeData _express(
     Brightness brightness,
     Color accent,
-    ThemeColors? colors,
-  ) {
+    ThemeColors? colors, [
+    ColorTheme? theme,
+  ]) {
     final isDark = brightness == Brightness.dark;
     final base = expressScheme(brightness, colors?.accent ?? accent);
     final scheme = colors == null ? base : _paint(base, colors);
     final text = ExpressType.theme(scheme.onSurface);
     final container = scheme.surfaceContainer;
+    final evaTokens = _evaTokens(isDark, theme);
+    final eva = evaTokens.isEva;
+    final frame = evaTokens.frame;
 
     return ThemeData(
       useMaterial3: true,
@@ -151,7 +217,7 @@ class AppTheme {
       textTheme: text,
       visualDensity: VisualDensity.standard,
       splashFactory: NoSplash.splashFactory,
-      extensions: [_tokens(isDark, colors)],
+      extensions: [_tokens(isDark, colors), evaTokens],
       appBarTheme: AppBarTheme(
         centerTitle: false,
         elevation: 0,
@@ -171,43 +237,71 @@ class AppTheme {
         elevation: 0,
         margin: EdgeInsets.zero,
         clipBehavior: Clip.antiAlias,
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(30)),
+        shape: eva
+            ? RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(EvaTokens.radius),
+                side: BorderSide(color: frame, width: 2),
+              )
+            : RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(30),
+              ),
       ),
       bottomSheetTheme: BottomSheetThemeData(
         backgroundColor: scheme.surfaceContainerLow,
         surfaceTintColor: Colors.transparent,
         constraints: const BoxConstraints(maxWidth: phoneWidth),
-        shape: const RoundedRectangleBorder(
-          borderRadius: BorderRadius.vertical(top: Radius.circular(34)),
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.vertical(
+            top: Radius.circular(eva ? 6 : 34),
+          ),
         ),
       ),
       dialogTheme: DialogThemeData(
         constraints: const BoxConstraints(minWidth: 280, maxWidth: paneWidth),
         backgroundColor: scheme.surfaceContainerHigh,
         surfaceTintColor: Colors.transparent,
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(34)),
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(eva ? EvaTokens.radius : 34),
+        ),
         titleTextStyle: ExpressType.headline.at(
           22,
           weight: 800,
           color: scheme.onSurface,
         ),
       ),
-      snackBarTheme: const SnackBarThemeData(
+      snackBarTheme: SnackBarThemeData(
         behavior: SnackBarBehavior.floating,
+        shape: eva
+            ? RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(EvaTokens.radius),
+                side: BorderSide(color: frame, width: 2),
+              )
+            : null,
       ),
-      filledButtonTheme:
-          FilledButtonThemeData(style: _expressButton(scheme.onPrimary)),
-      outlinedButtonTheme:
-          OutlinedButtonThemeData(style: _expressButton(scheme.primary)),
-      textButtonTheme:
-          TextButtonThemeData(style: _expressButton(scheme.primary)),
+      filledButtonTheme: FilledButtonThemeData(
+        style: _expressButton(scheme.onPrimary, sharp: eva),
+      ),
+      outlinedButtonTheme: OutlinedButtonThemeData(
+        style: _expressButton(scheme.primary, sharp: eva),
+      ),
+      textButtonTheme: TextButtonThemeData(
+        style: _expressButton(scheme.primary, sharp: eva),
+      ),
+      inputDecorationTheme: eva ? _evaInput(frame, evaTokens.frameSoft) : null,
       timePickerTheme: TimePickerThemeData(
         backgroundColor: scheme.surfaceContainerHigh,
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(28)),
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(eva ? EvaTokens.radius : 28),
+        ),
       ),
       navigationBarTheme: NavigationBarThemeData(
         backgroundColor: container,
         indicatorColor: scheme.primary.withValues(alpha: 0.18),
+        indicatorShape: eva
+            ? const RoundedRectangleBorder(
+                borderRadius: BorderRadius.all(Radius.circular(3)),
+              )
+            : null,
         elevation: 0,
         height: 68,
         labelBehavior: NavigationDestinationLabelBehavior.alwaysShow,
@@ -222,7 +316,7 @@ class AppTheme {
     ColorTheme? theme,
   ) {
     final colors = theme?.of(brightness);
-    if (style == 2) return _express(brightness, seed, colors);
+    if (style == 2) return _express(brightness, seed, colors, theme);
     final isDark = brightness == Brightness.dark;
     final minimal = style == 1;
     final accent = colors?.accent ?? adaptAccent(seed, isDark);
@@ -257,6 +351,10 @@ class AppTheme {
             ? (minimal ? AppPalette.paperDarkCard : AppPalette.darkCard)
             : (minimal ? const Color(0xFFF6F6F8) : Colors.white));
 
+    final evaTokens = _evaTokens(isDark, theme);
+    final eva = evaTokens.isEva;
+    final frame = evaTokens.frame;
+
     return ThemeData(
       useMaterial3: true,
       brightness: brightness,
@@ -266,7 +364,7 @@ class AppTheme {
       fontFamily: font,
       visualDensity: VisualDensity.standard,
       splashFactory: NoSplash.splashFactory,
-      extensions: [_tokens(isDark, colors)],
+      extensions: [_tokens(isDark, colors), evaTokens],
       appBarTheme: AppBarTheme(
         centerTitle: false,
         elevation: 0,
@@ -283,15 +381,20 @@ class AppTheme {
       ),
       cardTheme: CardThemeData(
         color: cardColor,
-        elevation: minimal || isDark ? 0 : 1,
+        elevation: eva || minimal || isDark ? 0 : 1,
         shadowColor: Colors.black.withValues(alpha: 0.35),
         surfaceTintColor: Colors.transparent,
         margin: EdgeInsets.zero,
         clipBehavior: Clip.antiAlias,
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(24),
-          side: minimal ? BorderSide.none : cardEdge(isDark),
-        ),
+        shape: eva
+            ? RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(EvaTokens.radius),
+                side: BorderSide(color: frame, width: 2),
+              )
+            : RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(24),
+                side: minimal ? BorderSide.none : cardEdge(isDark),
+              ),
       ),
       bottomSheetTheme: BottomSheetThemeData(
         backgroundColor: cardColor,
@@ -299,8 +402,9 @@ class AppTheme {
         constraints: const BoxConstraints(maxWidth: phoneWidth),
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.vertical(
-            top: Radius.circular(28),
+            top: Radius.circular(eva ? 6 : 28),
           ),
+          side: eva ? BorderSide(color: frame, width: 2) : BorderSide.none,
         ),
       ),
       dialogTheme: DialogThemeData(
@@ -308,7 +412,9 @@ class AppTheme {
         backgroundColor: cardColor,
         surfaceTintColor: Colors.transparent,
         shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(24),
+          borderRadius:
+              BorderRadius.circular(eva ? EvaTokens.radius : 24),
+          side: eva ? BorderSide(color: frame, width: 2) : BorderSide.none,
         ),
         titleTextStyle: minimal
             ? MinimalType.display(22, color: scheme.onSurface)
@@ -319,18 +425,41 @@ class AppTheme {
                 color: scheme.onSurface,
               ),
       ),
-      snackBarTheme: const SnackBarThemeData(
+      snackBarTheme: SnackBarThemeData(
         behavior: SnackBarBehavior.floating,
+        shape: eva
+            ? RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(EvaTokens.radius),
+                side: BorderSide(color: frame, width: 2),
+              )
+            : null,
       ),
+      filledButtonTheme: FilledButtonThemeData(
+        style: eva ? _evaButton(scheme.primary, scheme.onPrimary) : null,
+      ),
+      outlinedButtonTheme: OutlinedButtonThemeData(
+        style: eva ? _evaButton(scheme.primary, scheme.primary, outline: true) : null,
+      ),
+      textButtonTheme: TextButtonThemeData(
+        style: eva ? _evaButton(scheme.primary, scheme.primary, outline: true) : null,
+      ),
+      inputDecorationTheme: eva ? _evaInput(frame, evaTokens.frameSoft) : null,
       timePickerTheme: TimePickerThemeData(
         backgroundColor: cardColor,
         shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(24),
+          borderRadius:
+              BorderRadius.circular(eva ? EvaTokens.radius : 24),
+          side: eva ? BorderSide(color: frame, width: 2) : BorderSide.none,
         ),
       ),
       navigationBarTheme: NavigationBarThemeData(
         backgroundColor: cardColor,
         indicatorColor: scheme.primary.withValues(alpha: 0.18),
+        indicatorShape: eva
+            ? const RoundedRectangleBorder(
+                borderRadius: BorderRadius.all(Radius.circular(3)),
+              )
+            : null,
         elevation: 0,
         height: 68,
         labelBehavior: NavigationDestinationLabelBehavior.alwaysShow,
