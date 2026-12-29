@@ -31,10 +31,30 @@ tokens, same component anatomy, native Dart widgets. The mapping:
 | `eva-emergency`, `eva-alert-flash` | `EvaEmergencyStrip` |
 | `eva-hex-field`, `eva-offset-strips` (monitor grid/scanlines) | `EvaGridPainter`, painted by `AppBackground` in Eva themes |
 
+## Fonts
+
+Eva themes bundle three faces (declared in `pubspec.yaml`, files in
+`fonts/`): **Barlow Condensed** (telop/headings/body), **League Gothic**
+(display numerals and titles) and **Roboto Mono** (meta readouts).
+They are Latin-only, so every Eva text style falls back to the app
+style's own font — Arabic, CJK and other scripts keep their familiar
+glyphs while Latin text goes full monitor.
+
+## Notes section
+
+The shell gains a **Notes tab** (after Settings, `notebookPen` icon)
+showing `AllNotesPage` embedded — search, habit filters, day groups.
+It follows the existing `notesEnabled` setting: turn notes off and
+the tab disappears. (The minimal phone layout keeps its in-page
+notes button instead of tabs.)
+
 ## What changes when an Eva variant is on
 
 * **Surfaces**: square corners (4px) with a 2px frame border on cards,
-  dialogs, sheets, snackbars and text fields (`AppTheme._build` / `_express`).
+  dialogs, sheets, snackbars and text fields (`AppTheme._build` / `_express`),
+  plus square chips, tabs, segmented buttons, menus, FABs, icon buttons,
+  checkboxes, switches, date pickers, tooltips and a 2px frame rule under
+  app bars (`AppTheme._evaWrap`).
 * **Background**: faint monitor grid + scanlines over the flat themed ground.
 * **Today**: the progress ring/wave hero becomes the sync monitor — SYNC
   RATE / DONE / STREAK readouts, status plate, segmented meter. Localized
@@ -48,9 +68,9 @@ theme restores the original look exactly.
 
 ## Android release
 
-Version `2.15.0+26`. The `Build & Release` workflow (`.github/workflows/build-apk.yml`)
+Version `2.16.0+27` (Eva fonts/shapes + Notes tab; `2.15.0` added the variants). The `Build & Release` workflow (`.github/workflows/build-apk.yml`)
 builds split APKs per ABI: the PR job uploads release-mode **and** debug
-test APKs as artifacts, and a manual dispatch with tag `v2.15.0` publishes
+test APKs as artifacts, and a manual dispatch with tag `v2.16.0` publishes
 the signed release APKs (plus debug APKs) on a GitHub release.
 
 > **Signing secrets required:** the signed release job needs

@@ -22,9 +22,12 @@ import 'package:streak/features/statistics/widgets/statistics_filters.dart';
 import 'package:streak/core/extensions/color_extensions.dart';
 
 class AllNotesPage extends StatefulWidget {
-  const AllNotesPage({super.key, this.habitId});
+  const AllNotesPage({super.key, this.habitId, this.embedded = false});
 
   final String? habitId;
+
+  /// Shown as the Notes tab instead of a pushed page: no back button.
+  final bool embedded;
 
   @override
   State<AllNotesPage> createState() => _AllNotesPageState();
@@ -82,8 +85,10 @@ class _AllNotesPageState extends State<AllNotesPage> {
     return Scaffold(
       appBar: AppBar(
         toolbarHeight: express ? 60 : (minimal ? 52 : null),
-        leadingWidth: express ? 68 : null,
-        leading: express
+        leadingWidth: express && !widget.embedded ? 68 : null,
+        leading: widget.embedded
+            ? null
+            : express
             ? Padding(
                 padding: const EdgeInsets.only(left: 16),
                 child: Center(

@@ -13,26 +13,41 @@ import 'package:streak/app/theme/eva_theme.dart';
 
 enum EvaTone { neutral, ok, warn, alert }
 
-const _mono = 'monospace';
 const _serif = 'serif';
 
-TextStyle _telop(Color color, double size, {FontWeight weight = FontWeight.w800}) =>
+/// Registry telop face (Barlow Condensed) — bundled, Latin only; the
+/// second entries are system fallbacks for tests/odd platforms.
+TextStyle _telop(Color color, double size, {FontWeight weight = FontWeight.w700}) =>
     TextStyle(
       color: color,
       fontSize: size,
       fontWeight: weight,
       height: 1,
       letterSpacing: size * 0.12,
+      fontFamily: evaCondensedFamily,
+      fontFamilyFallback: const ['Roboto', 'Noto Sans'],
     );
 
+/// Registry mono face (Roboto Mono) for readouts and meta lines.
 TextStyle _monoStyle(Color color, double size, {FontWeight weight = FontWeight.w400}) =>
     TextStyle(
       color: color,
       fontSize: size,
       fontWeight: weight,
       height: 1.1,
-      fontFamily: _mono,
-      fontFamilyFallback: const ['Menlo', 'Courier'],
+      fontFamily: evaMonoFamily,
+      fontFamilyFallback: const ['monospace'],
+    );
+
+/// Registry display face (League Gothic) for monitor numerals/titles.
+TextStyle _display(Color color, double size) => TextStyle(
+      color: color,
+      fontSize: size,
+      fontWeight: FontWeight.w400,
+      height: 1,
+      letterSpacing: size * 0.04,
+      fontFamily: evaDisplayFamily,
+      fontFamilyFallback: const [evaCondensedFamily, 'Roboto'],
     );
 
 TextStyle _jpStyle(Color color, double size) => TextStyle(
@@ -211,17 +226,7 @@ class EvaReadout extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.baseline,
           textBaseline: TextBaseline.alphabetic,
           children: [
-            Text(
-              value,
-              style: TextStyle(
-                color: ink,
-                fontSize: 34,
-                height: 1,
-                fontWeight: FontWeight.w700,
-                fontFamily: _mono,
-                fontFamilyFallback: const ['Menlo', 'Courier'],
-              ),
-            ),
+            Text(value, style: _display(ink, 44)),
             if (unit != null) const SizedBox(width: 5),
             if (unit != null)
               Text(unit!, style: _telop(context.tokens.muted, 13)),
@@ -287,7 +292,7 @@ class EvaPanel extends StatelessWidget {
                   child: Row(
                     mainAxisSize: MainAxisSize.min,
                     children: [
-                      Text(title, style: _telop(frame, 15)),
+                      Text(title, style: _display(frame, 20)),
                       if (titleJp != null) const SizedBox(width: 6),
                       if (titleJp != null)
                         Text(titleJp!, style: _jpStyle(frame, 13)),
@@ -448,7 +453,7 @@ class EvaEmergencyStrip extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         mainAxisSize: MainAxisSize.min,
         children: [
-          Text(text, style: _telop(ink, 14)),
+          Text(text, style: _display(ink, 19)),
           if (sub != null)
             Text(sub!, style: _monoStyle(ink.withValues(alpha: 0.8), 11)),
         ],

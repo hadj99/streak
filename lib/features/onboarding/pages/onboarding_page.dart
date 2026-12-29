@@ -281,7 +281,7 @@ class _Welcome extends StatelessWidget {
           alignment: Alignment.centerLeft,
           child: DecoratedBox(
             decoration: BoxDecoration(
-              borderRadius: BorderRadius.circular(26),
+              borderRadius: BorderRadius.circular(context.eva.isEva ? 4 : 26),
               boxShadow: [
                 BoxShadow(
                   color: accent.withValues(alpha: 0.32),
@@ -291,7 +291,7 @@ class _Welcome extends StatelessWidget {
               ],
             ),
             child: ClipRRect(
-              borderRadius: BorderRadius.circular(26),
+              borderRadius: BorderRadius.circular(context.eva.isEva ? 4 : 26),
               child: Image.asset('assets/icon.png', width: 92, height: 92),
             ),
           ),
@@ -302,7 +302,11 @@ class _Welcome extends StatelessWidget {
         Text(
           context.eva.isEva ? 'STREAK' : 'Streak',
           style: TextStyle(
-            fontSize: 46,
+            fontFamily: context.eva.isEva ? evaDisplayFamily : null,
+            fontFamilyFallback: context.eva.isEva
+                ? const [evaCondensedFamily]
+                : null,
+            fontSize: context.eva.isEva ? 58 : 46,
             height: 1,
             fontWeight: FontWeight.w800,
             letterSpacing: context.eva.isEva ? 2.5 : -1.2,

@@ -8,6 +8,7 @@ import 'package:streak/core/routing/app_navigator.dart';
 import 'package:streak/features/habits/pages/habit_details_page.dart';
 import 'package:streak/features/habits/pages/habit_form_page.dart';
 import 'package:streak/features/habits/pages/home_page.dart';
+import 'package:streak/features/habits/pages/all_notes_page.dart';
 import 'package:streak/features/habits/pages/note_editor_page.dart';
 import 'package:streak/features/settings/pages/settings_page.dart';
 import 'package:streak/features/statistics/pages/statistics_page.dart';
@@ -84,6 +85,26 @@ void main() {
     await tester.tap(find.byIcon(LucideIcons.listChecks));
     await tester.pumpAndSettle();
     expect(find.byType(TodosPage), findsOneWidget);
+  });
+
+  testWidgets('the notes tab opens all notes', (tester) async {
+    await seedHabits(tester, [testHabit(id: 'a', name: 'Read')]);
+    await pumpScreen(tester, const HomeShell());
+
+    await tester.tap(find.text('Notes').last);
+    await tester.pumpAndSettle();
+    expect(find.byType(AllNotesPage), findsOneWidget);
+  });
+
+  testWidgets('the notes tab stays hidden while notes are off',
+      (tester) async {
+    await seedHabits(tester, [testHabit(id: 'a', name: 'Read')]);
+    await pumpScreen(
+      tester,
+      const HomeShell(),
+      settings: {'notesEnabled': false},
+    );
+    expect(find.text('Notes'), findsNothing);
   });
 
   testWidgets('swiping no longer jumps to another tab', (tester) async {

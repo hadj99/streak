@@ -5,6 +5,18 @@ import 'package:streak/core/express/express_motion.dart';
 import 'package:streak/core/express/express_type.dart';
 import 'package:streak/core/express/express_shapes.dart';
 
+/// Nav label in the EVA telop face when an Eva variant is active.
+TextStyle _navLabel(BuildContext context, Color? color) {
+  final style = ExpressType.headline.at(14, weight: 800, color: color);
+  if (!context.eva.isEva) return style;
+  return style.copyWith(
+    fontFamily: evaCondensedFamily,
+    fontFamilyFallback: evaFallback(ExpressType.family),
+    fontSize: 15,
+    letterSpacing: 0.6,
+  );
+}
+
 class ExpressNavItem {
   const ExpressNavItem({
     required this.icon,
@@ -80,7 +92,7 @@ class ExpressNavBar extends StatelessWidget {
     final text = TextPainter(
       text: TextSpan(
         text: label,
-        style: ExpressType.headline.at(14, weight: 800),
+        style: _navLabel(context, null),
       ),
       maxLines: 1,
       textDirection: Directionality.of(context),
@@ -151,11 +163,7 @@ class _NavPill extends StatelessWidget {
                               maxLines: 1,
                               softWrap: false,
                               overflow: TextOverflow.ellipsis,
-                              style: ExpressType.headline.at(
-                                14,
-                                weight: 800,
-                                color: tint,
-                              ),
+                              style: _navLabel(context, tint),
                             ),
                           ),
                         )
@@ -301,7 +309,7 @@ class _RailPillState extends State<_RailPill> {
                     item.label,
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
-                    style: ExpressType.headline.at(14, weight: 800, color: tint),
+                    style: _navLabel(context, tint),
                   ),
                 ),
               ],
